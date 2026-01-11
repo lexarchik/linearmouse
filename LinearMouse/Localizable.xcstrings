@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "(0–1)" : {
       "localizations" : {
         "af" : {
@@ -4106,6 +4109,12 @@
           }
         }
       }
+    },
+    "⏱ %lldms" : {
+
+    },
+    "⟳" : {
+
     },
     "0" : {
       "localizations" : {
@@ -11998,6 +12007,9 @@
           }
         }
       }
+    },
+    "Debounce action" : {
+
     },
     "Debounce button clicks" : {
       "localizations" : {
@@ -41316,6 +41328,9 @@
           }
         }
       }
+    },
+    "Timeout:" : {
+
     },
     "To show the settings, launch %@ again." : {
       "localizations" : {

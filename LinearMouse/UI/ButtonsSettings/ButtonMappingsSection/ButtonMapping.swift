@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2025 LinearMouse
+// Copyright (c) 2021-2026 LinearMouse
 
 import SwiftUI
 
@@ -15,7 +15,21 @@ struct ButtonMappingListItem: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 ButtonMappingButtonDescription<EmptyView>(mapping: mapping)
-                ButtonMappingActionDescription(action: mapping.action ?? .arg0(.auto))
+                HStack(spacing: 6) {
+                    ButtonMappingActionDescription(action: mapping.action ?? .arg0(.auto))
+
+                    if mapping.repeat == true {
+                        Text("⟳")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+
+                    if let debounce = mapping.debounce, debounce > 0 {
+                        Text("⏱ \(debounce)ms")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
             }
 
             Spacer()

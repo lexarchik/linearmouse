@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2025 LinearMouse
+// Copyright (c) 2021-2026 LinearMouse
 
 import AppKit
 import DockKit
@@ -15,7 +15,7 @@ class ButtonActionsTransformer {
 
     var repeatTimer: Timer?
 
-    private var lastExecutionTimeByButton: [Int: UInt64] = [:]
+    private var lastExecutionTimeByKey: [String: UInt64] = [:]
 
     static let keySimulator = KeySimulator()
     var keySimulator: KeySimulator { Self.keySimulator }
@@ -94,18 +94,24 @@ extension ButtonActionsTransformer: EventTransformer {
         }
 
         // Check debounce before executing action
-        if let button = mapping.button,
-           let debounceMs = mapping.debounce,
-           debounceMs > 0
-        {
+        if let debounceMs = mapping.debounce, debounceMs > 0 {
             let debounceTimeout = TimeInterval(debounceMs) / 1000.0
+            let debounceKey: String?
 
-            if shouldDebounce(button: button, timeout: debounceTimeout) {
+            if let button = mapping.button {
+                debounceKey = "button_\(button)"
+            } else if let scroll = mapping.scroll {
+                debounceKey = "scroll_\(scroll.rawValue)"
+            } else {
+                debounceKey = nil
+            }
+
+            if let key = debounceKey, shouldDebounce(key: key, timeout: debounceTimeout) {
                 os_log(
-                    "Action debounced for button %{public}d (timeout: %{public}f ms)",
+                    "Action debounced for %{public}@ (timeout: %{public}f ms)",
                     log: Self.log,
                     type: .info,
-                    button,
+                    key,
                     debounceTimeout * 1000
                 )
                 return nil
@@ -154,10 +160,10 @@ extension ButtonActionsTransformer: EventTransformer {
         mappings.last { $0.match(with: event) }
     }
 
-    private func shouldDebounce(button: Int, timeout: TimeInterval) -> Bool {
+    private func shouldDebounce(key: String, timeout: TimeInterval) -> Bool {
         let now = DispatchTime.now().uptimeNanoseconds
 
-        if let lastExecution = lastExecutionTimeByButton[button] {
+        if let lastExecution = lastExecutionTimeByKey[key] {
             let elapsed = Double(now - lastExecution) / 1_000_000_000.0
 
             if elapsed < timeout {
@@ -165,7 +171,7 @@ extension ButtonActionsTransformer: EventTransformer {
             }
         }
 
-        lastExecutionTimeByButton[button] = now
+        lastExecutionTimeByKey[key] = now
         return false
     }
 
@@ -558,6 +564,6 @@ extension ButtonActionsTransformer: Deactivatable {
             repeatTimer.invalidate()
             self.repeatTimer = nil
         }
-        lastExecutionTimeByButton.removeAll()
+        lastExecutionTimeByKey.removeAll()
     }
 }

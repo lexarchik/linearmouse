@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2025 LinearMouse
+// Copyright (c) 2021-2026 LinearMouse
 
 import SwiftUI
 
@@ -58,43 +58,44 @@ struct ButtonMappingEditSheet: View {
                         Toggle(isOn: $mapping.repeat.default(false)) {
                             Text("Repeat on hold")
                         }
+                    }
 
-                        VStack(alignment: .leading, spacing: 8) {
-                            Toggle(isOn: Binding(
-                                get: { (mapping.debounce ?? 0) > 0 },
-                                set: { mapping.debounce = $0 ? 300 : 0 }
-                            )) {
-                                Text("Debounce action")
-                            }
+                    Toggle(isOn: Binding(
+                        get: { (mapping.debounce ?? 0) > 0 },
+                        set: { mapping.debounce = $0 ? 300 : 0 }
+                    )) {
+                        Text("Debounce action")
+                    }
 
-                            if (mapping.debounce ?? 0) > 0 {
-                                HStack(spacing: 8) {
-                                    Text("Timeout:")
-                                        .font(.caption)
+                    if (mapping.debounce ?? 0) > 0 {
+                        HStack(spacing: 8) {
+                            Text("Timeout:")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
 
-                                    Slider(
-                                        value: Binding(
-                                            get: { Double(mapping.debounce ?? 300) },
-                                            set: { mapping.debounce = Int($0) }
-                                        ),
-                                        in: 50 ... 2000,
-                                        step: 50
-                                    )
+                            Slider(
+                                value: Binding(
+                                    get: { Double(mapping.debounce ?? 300) },
+                                    set: { mapping.debounce = Int($0) }
+                                ),
+                                in: 50 ... 2000,
+                                step: 50
+                            )
 
-                                    TextField(
-                                        "",
-                                        value: $mapping.debounce.default(300),
-                                        formatter: NumberFormatter.debounceFormatter
-                                    )
-                                    .textFieldStyle(.roundedBorder)
-                                    .multilineTextAlignment(.trailing)
-                                    .frame(width: 60)
+                            TextField(
+                                "",
+                                value: $mapping.debounce.default(300),
+                                formatter: NumberFormatter.debounceFormatter
+                            )
+                            .textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 60)
 
-                                    Text("ms")
-                                        .font(.caption)
-                                }
-                            }
+                            Text("ms")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
+                        .padding(.leading, 20)
                     }
                 }
             }
