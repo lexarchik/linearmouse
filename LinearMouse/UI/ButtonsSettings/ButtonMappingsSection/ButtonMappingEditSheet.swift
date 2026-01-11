@@ -58,6 +58,43 @@ struct ButtonMappingEditSheet: View {
                         Toggle(isOn: $mapping.repeat.default(false)) {
                             Text("Repeat on hold")
                         }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Toggle(isOn: Binding(
+                                get: { (mapping.debounce ?? 0) > 0 },
+                                set: { mapping.debounce = $0 ? 300 : 0 }
+                            )) {
+                                Text("Debounce action")
+                            }
+
+                            if (mapping.debounce ?? 0) > 0 {
+                                HStack(spacing: 8) {
+                                    Text("Timeout:")
+                                        .font(.caption)
+
+                                    Slider(
+                                        value: Binding(
+                                            get: { Double(mapping.debounce ?? 300) },
+                                            set: { mapping.debounce = Int($0) }
+                                        ),
+                                        in: 50 ... 2000,
+                                        step: 50
+                                    )
+
+                                    TextField(
+                                        "",
+                                        value: $mapping.debounce.default(300),
+                                        formatter: NumberFormatter.debounceFormatter
+                                    )
+                                    .textFieldStyle(.roundedBorder)
+                                    .multilineTextAlignment(.trailing)
+                                    .frame(width: 60)
+
+                                    Text("ms")
+                                        .font(.caption)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -98,5 +135,16 @@ extension ButtonMappingEditSheet {
 
     var valid: Bool {
         mapping.valid && !conflicted
+    }
+}
+
+extension NumberFormatter {
+    static var debounceFormatter: NumberFormatter {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        formatter.minimum = 50
+        formatter.maximum = 2000
+        return formatter
     }
 }

@@ -278,6 +278,14 @@
               "description": "Indicates if the control modifier key should be pressed.",
               "type": "boolean"
             },
+            "debounce": {
+              "$ref": "#/definitions/Int",
+              "default": 0,
+              "description": "Debounce timeout in milliseconds. Prevents the action from executing more than once within this time period for the same physical button. All mappings for the same button share one debounce timer.",
+              "maximum": 2000,
+              "minimum": 0,
+              "title": "Debounce timeout"
+            },
             "option": {
               "description": "Indicates if the option modifier key should be pressed.",
               "type": "boolean"
@@ -310,6 +318,14 @@
             "control": {
               "description": "Indicates if the control modifier key should be pressed.",
               "type": "boolean"
+            },
+            "debounce": {
+              "$ref": "#/definitions/Int",
+              "default": 0,
+              "description": "Debounce timeout in milliseconds. Prevents the action from executing more than once within this time period for the same physical button. All mappings for the same button share one debounce timer.",
+              "maximum": 2000,
+              "minimum": 0,
+              "title": "Debounce timeout"
             },
             "option": {
               "description": "Indicates if the option modifier key should be pressed.",

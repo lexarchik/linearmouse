@@ -15,6 +15,8 @@ class ButtonActionsTransformer {
 
     var repeatTimer: Timer?
 
+    private var lastExecutionTimeByButton: [Int: UInt64] = [:]
+
     static let keySimulator = KeySimulator()
     var keySimulator: KeySimulator { Self.keySimulator }
 
@@ -91,6 +93,25 @@ extension ButtonActionsTransformer: EventTransformer {
             return event
         }
 
+        // Check debounce before executing action
+        if let button = mapping.button,
+           let debounceMs = mapping.debounce,
+           debounceMs > 0
+        {
+            let debounceTimeout = TimeInterval(debounceMs) / 1000.0
+
+            if shouldDebounce(button: button, timeout: debounceTimeout) {
+                os_log(
+                    "Action debounced for button %{public}d (timeout: %{public}f ms)",
+                    log: Self.log,
+                    type: .info,
+                    button,
+                    debounceTimeout * 1000
+                )
+                return nil
+            }
+        }
+
         if event.type == .scrollWheel {
             queueActions(event: event.copy(), action: action)
         } else {
@@ -131,6 +152,21 @@ extension ButtonActionsTransformer: EventTransformer {
 
     private func findMapping(of event: CGEvent) -> Scheme.Buttons.Mapping? {
         mappings.last { $0.match(with: event) }
+    }
+
+    private func shouldDebounce(button: Int, timeout: TimeInterval) -> Bool {
+        let now = DispatchTime.now().uptimeNanoseconds
+
+        if let lastExecution = lastExecutionTimeByButton[button] {
+            let elapsed = Double(now - lastExecution) / 1_000_000_000.0
+
+            if elapsed < timeout {
+                return true
+            }
+        }
+
+        lastExecutionTimeByButton[button] = now
+        return false
     }
 
     private func queueActions(
@@ -522,5 +558,6 @@ extension ButtonActionsTransformer: Deactivatable {
             repeatTimer.invalidate()
             self.repeatTimer = nil
         }
+        lastExecutionTimeByButton.removeAll()
     }
 }

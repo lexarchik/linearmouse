@@ -434,6 +434,15 @@ declare namespace Scheme {
        * @title Action
        */
       action?: Mapping.Action;
+
+      /**
+       * @title Debounce timeout
+       * @description Debounce timeout in milliseconds. Prevents the action from executing more than once within this time period for the same physical button. All mappings for the same button share one debounce timer.
+       * @default 0
+       * @minimum 0
+       * @maximum 2000
+       */
+      debounce?: Int;
     };
 
     namespace Mapping {

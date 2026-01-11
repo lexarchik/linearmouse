@@ -5,6 +5,7 @@ extension Scheme.Buttons {
     struct Mapping: Codable, Equatable, Hashable {
         var button: Int?
         var `repeat`: Bool?
+        var debounce: Int?
 
         var scroll: ScrollDirection?
 
